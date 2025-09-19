@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corazón Perfecto con Imágenes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            padding: 20px;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* Fondo corazones explosivos */
+        .hearts-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.9;
+            animation: explode 3s forwards;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+        }
+
+        @keyframes explode {
+            0% {
+                transform: scale(0.5) translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5) translate(var(--x), var(--y)) rotate(180deg);
+                opacity: 0.9;
+            }
+            100% {
+                transform: scale(0.5) translate(var(--x), var(--y)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .button-container {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            background: linear-gradient(to right, #cccccc, #999999);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .circle-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto;
+            margin-bottom: 30px;
+        }
+
+        .circle-image {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        .circle-image:hover {
+            transform: scale(1.15);
+            z-index: 10;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .counter {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .instructions {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+
+        .completed-message {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #ffeb3b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 1s ease;
+            height: 50px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 600px) {
+            .circle-container {
+                width: 300px;
+                height: 300px;
+            }
+
+            .circle-image {
+                width: 50px;
+                height: 50px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo de corazones explosivos -->
+    <div class="hearts-background" id="heartsBackground"></div>
+
+    <div class="container">
+        <h1>Corazón de Imágenes</h1>
+        <p class="subtitle">Agrega imágenes para formar un corazón</p>
+        
+        <div class="button-container">
+            <button id="addButton" class="btn">Agregar Imágen</button>
+            <button id="deleteButton" class="btn">Reiniciar</button>
+        </div>
+        
+        <div class="counter">
+            Imágenes agregadas: <span id="imageCounter">0</span>/30
+        </div>
+        
+        <div class="circle-container" id="circleContainer"></div>
+        
+        <div class="completed-message" id="completedMessage">
+            ¡Corazón completado! ❤️
+        </div>
+        
+        <div class="instructions">
+            <p>Haz clic en "Presionar aquí" para seleccionar una imagen de tu dispositivo.  
+            Las imágenes se colocarán automáticamente formando un corazón.  
+            Si deseas reiniciar, pulsa "Borrar Fotos".</p>
+        </div>
+
+        <div class="footer">
+            © Powered By Banxter Dev
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addButton = document.getElementById('addButton');
+            const deleteButton = document.getElementById('deleteButton');
+            const circleContainer = document.getElementById('circleContainer');
+            const imageCounter = document.getElementById('imageCounter');
+            const completedMessage = document.getElementById('completedMessage');
+            const heartsBackground = document.getElementById('heartsBackground');
+
+            const maxImages = 30;
+            let currentImageCount = 0;
+
+            // Animación de corazones explosivos
+            function createHeartExplosion(x, y) {
+                for (let i = 0; i < 10; i++) {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart');
+                    heart.textContent = "❤";
+
+                    heart.style.left = x + "px";
+                    heart.style.top = y + "px";
+
+                    // Colores random
+                    const colors = ["#ff4b2b", "#ff416c", "#ffeb3b", "#4caf50", "#2196f3", "#9c27b0", "#00e5ff"];
+                    heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+                    // Tamaños aleatorios
+                    heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+
+                    // Dirección random
+                    const angle = Math.random() * 2 * Math.PI;
+                    const distance = Math.random() * 180 + 70;
+                    const dx = Math.cos(angle) * distance;
+                    const dy = Math.sin(angle) * distance;
+                    heart.style.setProperty("--x", dx + "px");
+                    heart.style.setProperty("--y", dy + "px");
+
+                    heartsBackground.appendChild(heart);
+
+                    // Eliminar después de animarse
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 3000);
+                }
+            }
+
+            // Dispara corazones en random puntos
+            setInterval(() => {
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight;
+                createHeartExplosion(x, y);
+            }, 1200);
+
+            function placeImageOnHeart(imageElement, index, total) {
+                const t = (index / total) * 2 * Math.PI;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+
+                const scale = 12; 
+                const offsetX = circleContainer.offsetWidth / 2;
+                const offsetY = circleContainer.offsetHeight / 2;
+
+                const posX = offsetX + x * scale - 35;
+                const posY = offsetY - y * scale - 35;
+
+                imageElement.style.left = `${posX}px`;
+                imageElement.style.top = `${posY}px`;
+            }
+
+            addButton.addEventListener('click', function() {
+                if (currentImageCount >= maxImages) return;
+
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = 'image/*';
+
+                fileInput.onchange = function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            const img = document.createElement('img');
+                            img.src = event.target.result;
+                            img.classList.add('circle-image');
+                            img.style.opacity = '0';
+
+                            circleContainer.appendChild(img);
+
+                            currentImageCount++;
+                            imageCounter.textContent = currentImageCount;
+
+                            placeImageOnHeart(img, currentImageCount, maxImages);
+
+                            setTimeout(() => {
+                                img.style.opacity = '1';
+                            }, 10);
+
+                            if (currentImageCount === maxImages) {
+                                addButton.disabled = true;
+                                addButton.textContent = 'Corazón completado';
+
+                                setTimeout(() => {
+                                    completedMessage.style.opacity = '1';
+                                }, 500);
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                };
+
+                fileInput.click();
+            });
+
+            deleteButton.addEventListener('click', function() {
+                circleContainer.innerHTML = '';
+                currentImageCount = 0;
+                imageCounter.textContent = currentImageCount;
+                addButton.disabled = false;
+                addButton.textContent = 'Presionar aquí';
+                completedMessage.style.opacity = '0';
+            });
+        });
+    </script>
+</body>
+</html>
